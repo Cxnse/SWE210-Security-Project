@@ -1,0 +1,182 @@
+{# ---------------------------------------------------------------- #}
+{# Admin layout — dedicated sidebar shell                            #}
+{# All admin templates extend this base.                             #}
+{# ---------------------------------------------------------------- #}
+<!doctype html>
+<html lang="{{ current_locale }}" class="h-full">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>{% block title %}Admin · {{ t('brand.name') }}{% endblock %}</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink:  { 950:'#070b0a', 900:'#0b1110', 800:'#111917', 700:'#1a2422' },
+            jade: { 400:'#34d399', 500:'#10b981', 600:'#059669', 700:'#047857' },
+            gold: { 300:'#e8d6a0', 400:'#d4b870', 500:'#b9974a' },
+          },
+          fontFamily: {
+            sans:    ['Inter','ui-sans-serif','system-ui'],
+            display: ['"Cormorant Garamond"','serif'],
+            mono:    ['"JetBrains Mono"','ui-monospace','monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    .glass { background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)); border:1px solid rgba(212,184,112,.18); backdrop-filter:blur(14px); }
+    .glass-strong { background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)); border:1px solid rgba(16,185,129,.28); backdrop-filter:blur(18px); }
+    .sidebar-link { display:flex; align-items:center; gap:.75rem; padding:.6rem 1rem; border-radius:.625rem; font-size:.875rem; color:#94a3b8; transition:all .15s ease; }
+    .sidebar-link:hover { color:#f1f5f9; background:rgba(255,255,255,.05); }
+    .sidebar-link.active { color:#10b981; background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.2); }
+    .sidebar-link .icon { width:1.1rem; height:1.1rem; flex-shrink:0; }
+    .field { width:100%; background:rgba(17,25,23,.7); border:1px solid rgba(255,255,255,.1); border-radius:.75rem; padding:.7rem 1rem; color:#f1f5f9; transition:all .15s; }
+    .field::placeholder { color:#64748b; }
+    .field:focus { outline:none; border-color:rgba(16,185,129,.6); box-shadow:0 0 0 2px rgba(16,185,129,.3); }
+    .btn-primary { display:inline-flex;align-items:center;justify-content:center;gap:.5rem; padding:.6rem 1.2rem;border-radius:.75rem;font-weight:500; background:linear-gradient(135deg,#10b981,#047857);color:#070b0a; box-shadow:0 8px 30px -8px rgba(16,185,129,.5);transition:all .15s; }
+    .btn-primary:hover { background:linear-gradient(135deg,#34d399,#059669); }
+    .btn-gold { display:inline-flex;align-items:center;justify-content:center;gap:.5rem; padding:.6rem 1.2rem;border-radius:.75rem;font-weight:500; border:1px solid rgba(212,184,112,.4);color:#e8d6a0;transition:all .15s; }
+    .btn-gold:hover { background:rgba(212,184,112,.1); }
+    .btn-ghost { display:inline-flex;align-items:center;justify-content:center;gap:.5rem; padding:.5rem 1rem;border-radius:.5rem;color:#cbd5e1;transition:all .15s; }
+    .btn-ghost:hover { color:#fff;background:rgba(255,255,255,.05); }
+    .btn-danger { display:inline-flex;align-items:center;justify-content:center;gap:.5rem; padding:.5rem 1rem;border-radius:.5rem;font-weight:500; border:1px solid rgba(244,63,94,.4);color:#fda4af;transition:all .15s; }
+    .btn-danger:hover { background:rgba(244,63,94,.1);color:#fff; }
+    .badge { display:inline-flex;align-items:center;gap:.25rem; padding:.2rem .6rem;border-radius:9999px;font-size:.75rem;font-weight:500; }
+    .label { display:block;font-size:.8rem;font-weight:500;color:#cbd5e1;margin-bottom:.4rem;letter-spacing:.02em; }
+    .form-error { color:#fda4af;font-size:.8rem;margin-top:.35rem; }
+    .stat-card { background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.01)); border:1px solid rgba(255,255,255,.08); border-radius:1rem; padding:1.5rem; transition:border-color .2s; }
+    .stat-card:hover { border-color:rgba(16,185,129,.3); }
+    .tbl-head { background:rgba(255,255,255,.04); }
+    .tbl-row { border-bottom:1px solid rgba(255,255,255,.05); transition:background .1s; }
+    .tbl-row:hover { background:rgba(255,255,255,.025); }
+    .mono { font-family:'JetBrains Mono', monospace; font-size:.78rem; }
+    /* Security code block */
+    .code-block { background:#0b1110; border:1px solid rgba(16,185,129,.2); border-radius:.75rem; padding:1rem 1.25rem; font-family:'JetBrains Mono',monospace; font-size:.8rem; color:#86efac; overflow-x:auto; line-height:1.7; }
+    .code-label { font-size:.65rem; text-transform:uppercase; letter-spacing:.12em; color:#64748b; margin-bottom:.5rem; }
+    /* Scroll */
+    ::-webkit-scrollbar { width:6px; height:6px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:rgba(16,185,129,.3); border-radius:3px; }
+  </style>
+</head>
+
+<body class="h-full bg-ink-950 text-slate-100 font-sans antialiased" style="display:grid;grid-template-columns:256px 1fr;grid-template-rows:auto 1fr;min-height:100vh;">
+
+  {# ====================================================== SIDEBAR #}
+  <aside class="row-span-2 border-r border-white/5 bg-ink-900 flex flex-col" style="height:100vh;position:sticky;top:0;overflow-y:auto;">
+
+    {# Branding #}
+    <div class="px-5 py-5 border-b border-white/5">
+      <a href="{{ url_for('main.home') }}" class="flex items-center gap-3">
+        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-jade-500 to-gold-500 grid place-items-center text-ink-950 font-display text-lg">M</span>
+        <div>
+          <div class="font-display text-base leading-tight text-white">Admin Panel</div>
+          <div class="text-[10px] uppercase tracking-widest text-gold-400/70">RBAC Protected</div>
+        </div>
+      </a>
+    </div>
+
+    {# Navigation #}
+    <nav class="flex-1 px-3 py-4 space-y-1">
+      <p class="px-3 py-1 text-[10px] uppercase tracking-[.15em] text-slate-600 mb-2">Overview</p>
+      <a href="{{ url_for('main.dashboard') }}" class="sidebar-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
+        <svg class="icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+
+      <p class="px-3 pt-4 pb-1 text-[10px] uppercase tracking-[.15em] text-slate-600">Management</p>
+      <a href="{{ url_for('admin.list_events') }}" class="sidebar-link {% if request.endpoint in ('admin.list_events','admin.create_event','admin.edit_event') %}active{% endif %}">
+        <svg class="icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Events
+      </a>
+      <a href="{{ url_for('admin.list_reservations') }}" class="sidebar-link {% if request.endpoint == 'admin.list_reservations' %}active{% endif %}">
+        <svg class="icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        Reservations
+      </a>
+      <a href="{{ url_for('admin.list_users') }}" class="sidebar-link {% if request.endpoint == 'admin.list_users' %}active{% endif %}">
+        <svg class="icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        Users
+      </a>
+
+      <p class="px-3 pt-4 pb-1 text-[10px] uppercase tracking-[.15em] text-slate-600">Security</p>
+      <a href="{{ url_for('admin.security_showcase') }}" class="sidebar-link {% if request.endpoint == 'admin.security_showcase' %}active{% endif %}">
+        <svg class="icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        Security Showcase
+      </a>
+    </nav>
+
+    {# Bottom: current admin + back to site #}
+    <div class="px-3 py-4 border-t border-white/5 space-y-2">
+      <div class="flex items-center gap-3 px-3 py-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-jade-500 to-gold-500 grid place-items-center text-ink-950 font-bold text-sm">
+          {{ current_user.full_name[:1]|upper }}
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm text-white truncate">{{ current_user.full_name }}</div>
+          <div class="text-[11px] text-gold-300">admin</div>
+        </div>
+      </div>
+      <a href="{{ url_for('main.home') }}" class="sidebar-link">
+        <svg class="icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        Back to site
+      </a>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="sidebar-link w-full text-rose-400 hover:text-rose-300" style="background:none;border:none;cursor:pointer;">
+          <svg class="icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          Sign out
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  {# ====================================================== TOP BAR #}
+  <header class="col-start-2 border-b border-white/5 bg-ink-950/90 backdrop-blur" style="height:56px;display:flex;align-items:center;padding:0 1.5rem;gap:1rem;justify-content:space-between;">
+    <div class="flex items-center gap-3">
+      <span class="badge bg-gold-400/10 text-gold-300 border border-gold-400/25">
+        <svg style="width:.8rem;height:.8rem;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        RBAC: admin
+      </span>
+      <span class="text-slate-400 text-sm">{% block page_title %}Admin{% endblock %}</span>
+    </div>
+    <div class="flex items-center gap-2">
+      {% for code in supported_languages %}
+        <a href="{{ url_for('main.set_language', code=code) }}"
+           class="px-2 py-1 text-xs uppercase tracking-wider rounded-md border
+                  {% if current_locale == code %}border-jade-500/40 text-jade-300{% else %}border-white/10 text-slate-400 hover:text-white{% endif %}">
+          {{ code }}
+        </a>
+      {% endfor %}
+    </div>
+  </header>
+
+  {# ====================================================== MAIN #}
+  <main class="col-start-2 p-8 overflow-y-auto" style="min-height:calc(100vh - 56px);">
+    {# Flash messages #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="mb-6 space-y-2">
+          {% for cat, msg in messages %}
+            {% set pal = {'success':'border-jade-500/40 bg-jade-500/10 text-jade-200','error':'border-rose-500/40 bg-rose-500/10 text-rose-200','warning':'border-gold-400/40 bg-gold-400/10 text-gold-200','info':'border-sky-500/40 bg-sky-500/10 text-sky-200'} %}
+            <div class="rounded-xl border px-4 py-3 text-sm {{ pal.get(cat, pal['info']) }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+</body>
+</html>

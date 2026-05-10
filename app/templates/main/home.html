@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="relative overflow-hidden rounded-3xl glass-strong p-10 sm:p-16 aura">
+  <div class="max-w-3xl">
+    <span class="badge bg-jade-500/15 text-jade-300 border border-jade-500/30">SWE210 &middot; Secure</span>
+    <h1 class="mt-6 font-display text-4xl sm:text-6xl leading-tight text-white">
+      {{ t('home.hero.title') }}
+    </h1>
+    <p class="mt-5 text-slate-300 text-lg leading-relaxed">
+      {{ t('home.hero.body') }}
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="{{ url_for('main.events') }}" class="btn-primary">{{ t('home.hero.cta') }}</a>
+      {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('auth.register') }}" class="btn-gold">{{ t('nav.register') }}</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="mt-12 grid gap-6 md:grid-cols-3">
+  {% set features = [
+    ('home.feature.security',   'home.feature.security.body',   'jade'),
+    ('home.feature.experience', 'home.feature.experience.body', 'gold'),
+    ('home.feature.bilingual',  'home.feature.bilingual.body',  'jade'),
+  ] %}
+  {% for title_key, body_key, accent in features %}
+    <article class="glass rounded-2xl p-6">
+      <div class="w-10 h-10 rounded-lg grid place-items-center
+                  {% if accent == 'jade' %}bg-jade-500/15 text-jade-300{% else %}bg-gold-400/15 text-gold-300{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="w-5 h-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <h3 class="mt-4 font-display text-2xl text-white">{{ t(title_key) }}</h3>
+      <p class="mt-2 text-slate-400 text-sm leading-relaxed">{{ t(body_key) }}</p>
+    </article>
+  {% endfor %}
+</section>
+
+{% endblock %}

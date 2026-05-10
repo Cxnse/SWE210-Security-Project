@@ -1,0 +1,62 @@
+{% extends "admin/base_admin.html" %}
+{% block page_title %}Events{% endblock %}
+{% block content %}
+
+<div class="flex items-end justify-between flex-wrap gap-4 mb-8">
+  <div>
+    <h1 class="font-display text-4xl text-white">{{ t('admin.events.title') }}</h1>
+    <p class="text-slate-400 mt-1">{{ events|length }} event{{ 's' if events|length != 1 }}</p>
+  </div>
+  <a href="{{ url_for('admin.create_event') }}" class="btn-primary">
+    <svg style="width:1rem;height:1rem" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+    {{ t('admin.events.new') }}
+  </a>
+</div>
+
+<div class="glass rounded-2xl overflow-hidden">
+  <div class="overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="tbl-head">
+      <tr>
+        <th class="text-left px-5 py-3 text-[11px] uppercase tracking-wider text-slate-500">Title</th>
+        <th class="text-left px-5 py-3 text-[11px] uppercase tracking-wider text-slate-500">{{ t('events.category') }}</th>
+        <th class="text-left px-5 py-3 text-[11px] uppercase tracking-wider text-slate-500">{{ t('events.when') }}</th>
+        <th class="text-left px-5 py-3 text-[11px] uppercase tracking-wider text-slate-500">{{ t('events.capacity') }}</th>
+        <th class="px-5 py-3 text-right text-[11px] uppercase tracking-wider text-slate-500">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ev in events %}
+      <tr class="tbl-row">
+        <td class="px-5 py-4 text-white font-medium">{{ ev.title }}</td>
+        <td class="px-5 py-4 text-slate-400">{{ ev.sub_category.category.name }} / {{ ev.sub_category.name }}</td>
+        <td class="px-5 py-4 text-slate-300">{{ ev.date_time.strftime('%d %b %Y %H:%M') }}</td>
+        <td class="px-5 py-4">
+          <div class="flex items-center gap-2">
+            <div class="h-1.5 rounded-full bg-white/10 w-24">
+              {% set pct_raw = (ev.current_bookings / ev.capacity * 100) if ev.capacity else 0 %}
+              {% set pct = [pct_raw|int, 100] | min %}
+              <div class="h-1.5 rounded-full bg-jade-500" style="width: {{ pct }}%;"></div>
+            </div>
+            <span class="text-slate-300 text-xs">{{ ev.current_bookings }} / {{ ev.capacity }}</span>
+          </div>
+        </td>
+        <td class="px-5 py-4 text-right">
+          <a href="{{ url_for('admin.edit_event', event_id=ev.id) }}" class="btn-ghost">{{ t('action.edit') }}</a>
+          <form method="post" action="{{ url_for('admin.delete_event', event_id=ev.id) }}" class="inline">
+            {{ form.hidden_tag() }}
+            <button type="submit" class="btn-danger" onclick="return confirm('Delete this event?');">
+              {{ t('action.delete') }}
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="px-5 py-12 text-center text-slate-500">{{ t('events.empty') }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+{% endblock %}

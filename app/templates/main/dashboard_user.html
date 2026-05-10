@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+
+<header class="flex items-center justify-between flex-wrap gap-4">
+  <div>
+    <h1 class="font-display text-4xl text-white">{{ t('dashboard.user.title') }}</h1>
+    <p class="mt-1 text-slate-400">{{ t('dashboard.user.subtitle') }}</p>
+  </div>
+  <a href="{{ url_for('main.events') }}" class="btn-gold">{{ t('nav.events') }}</a>
+</header>
+
+{% if reservations %}
+  <div class="mt-8 glass rounded-2xl overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-white/5 text-slate-300 uppercase text-xs tracking-wider">
+        <tr>
+          <th class="text-left px-5 py-3">Event</th>
+          <th class="text-left px-5 py-3">{{ t('events.when') }}</th>
+          <th class="text-left px-5 py-3">{{ t('events.category') }}</th>
+          <th class="text-left px-5 py-3">Status</th>
+          <th class="px-5 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/5">
+        {% for r in reservations %}
+          <tr>
+            <td class="px-5 py-4 text-white">{{ r.event.title }}</td>
+            <td class="px-5 py-4 text-slate-300">{{ r.event.date_time.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="px-5 py-4 text-slate-400">{{ r.event.sub_category.category.name }} / {{ r.event.sub_category.name }}</td>
+            <td class="px-5 py-4">
+              {% set palette = {'Active':'bg-jade-500/15 text-jade-300 border-jade-500/30',
+                               'Cancelled':'bg-rose-500/15 text-rose-300 border-rose-500/30',
+                               'Completed':'bg-slate-500/15 text-slate-300 border-slate-500/30'} %}
+              <span class="badge border {{ palette[r.status] }}">{{ r.status }}</span>
+            </td>
+            <td class="px-5 py-4 text-right">
+              {% if r.status == 'Active' %}
+                <form method="post" action="{{ url_for('main.cancel_reservation', reservation_id=r.id) }}" class="inline">
+                  {{ form.hidden_tag() }}
+                  <button class="btn-danger" type="submit">{{ t('action.cancel_reservation') }}</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="mt-10 glass rounded-2xl p-10 text-center">
+    <p class="text-slate-400">{{ t('dashboard.user.empty') }}</p>
+    <a href="{{ url_for('main.events') }}" class="btn-primary mt-5">{{ t('home.hero.cta') }}</a>
+  </div>
+{% endif %}
+
+{% endblock %}

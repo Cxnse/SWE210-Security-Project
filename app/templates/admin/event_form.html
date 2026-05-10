@@ -1,0 +1,50 @@
+{% extends "admin/base_admin.html" %}
+{% block page_title %}{% if mode == 'create' %}Create Event{% else %}Edit Event{% endif %}{% endblock %}
+{% block content %}
+<div class="max-w-2xl">
+  <header class="mb-8">
+    <h1 class="font-display text-4xl text-white">
+      {% if mode == 'create' %}{{ t('admin.events.new') }}{% else %}{{ t('action.edit') }}: {{ event.title }}{% endif %}
+    </h1>
+  </header>
+
+  <form method="post" class="mt-8 glass rounded-3xl p-8 space-y-5" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div>
+      <label class="label" for="{{ form.title.id }}">{{ t('admin.event.title') }}</label>
+      {{ form.title(class_="field") }}
+      {% for err in form.title.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+    </div>
+
+    <div>
+      <label class="label" for="{{ form.description.id }}">{{ t('admin.event.description') }}</label>
+      {{ form.description(class_="field", rows=4) }}
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="label" for="{{ form.sub_category_id.id }}">{{ t('admin.event.subcategory') }}</label>
+        {{ form.sub_category_id(class_="field") }}
+        {% for err in form.sub_category_id.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+      </div>
+      <div>
+        <label class="label" for="{{ form.capacity.id }}">{{ t('admin.event.capacity') }}</label>
+        {{ form.capacity(class_="field") }}
+        {% for err in form.capacity.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+      </div>
+    </div>
+
+    <div>
+      <label class="label" for="{{ form.date_time.id }}">{{ t('admin.event.datetime') }}</label>
+      {{ form.date_time(class_="field") }}
+      {% for err in form.date_time.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+    </div>
+
+    <div class="flex gap-3 pt-3">
+      <button type="submit" class="btn-primary">{{ t('action.save') }}</button>
+      <a href="{{ url_for('admin.list_events') }}" class="btn-ghost">{{ t('action.back') }}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

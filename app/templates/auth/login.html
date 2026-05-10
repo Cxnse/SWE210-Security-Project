@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-md mx-auto">
+  <div class="glass-strong rounded-3xl p-8 sm:p-10 relative overflow-hidden aura">
+    <h1 class="font-display text-3xl text-white">{{ t('auth.login.title') }}</h1>
+    <p class="mt-1 text-sm text-slate-400">{{ t('auth.login.subtitle') }}</p>
+
+    <form method="post" class="mt-8 space-y-5" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div>
+        <label class="label" for="{{ form.email.id }}">{{ t('auth.email') }}</label>
+        {{ form.email(class_="field", placeholder="you@example.com") }}
+        {% for err in form.email.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+      </div>
+
+      <div>
+        <label class="label" for="{{ form.password.id }}">{{ t('auth.password') }}</label>
+        {{ form.password(class_="field", placeholder="••••••••") }}
+        {% for err in form.password.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+      </div>
+
+      <button type="submit" class="btn-primary w-full">{{ t('auth.login.cta') }}</button>
+    </form>
+
+    <p class="mt-6 text-sm text-slate-400 text-center">
+      {{ t('auth.login.no_account') }}
+      <a href="{{ url_for('auth.register') }}" class="text-jade-300 hover:text-jade-200">{{ t('auth.login.register_link') }}</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

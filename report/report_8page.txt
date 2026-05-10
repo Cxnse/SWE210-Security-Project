@@ -1,0 +1,181 @@
+SWE210 Software Security — Project Report
+Premium Municipal Reservation System
+
+Student: [Your Name]    Student ID: [Your ID]    Section: [Section]
+Course: SWE210 — Software Security              Date: [Submission Date]
+
+PAGEBREAK
+
+1. Introduction
+
+Project overview
+The Premium Municipal Reservation System is a secure, bilingual (English/Turkish) web application that allows citizens to browse and reserve seats at municipality-run cultural and sports events (Theater, Cinema, Sports). The system is designed to meet SWE210 security requirements with clear separation of concerns: authentication, RBAC, and encryption are implemented in a dedicated security package for auditability.
+
+Objectives
+- Provide a premium reservation experience with capacity tracking and booking flows.
+- Ensure credentials are never stored in plaintext.
+- Prevent unauthorized access to admin endpoints even if URLs are typed manually.
+- Protect sensitive PII (phone number, national ID) so database compromise does not leak plaintext.
+
+Security features implemented
+- Authentication: Flask-Login sessions + Bcrypt password hashing (cost factor 12).
+- Access control: Role-Based Access Control via decorators returning 401/403.
+- Encryption: AES-256-GCM authenticated encryption for PII using cryptography’s AESGCM.
+- CSRF protection: Flask-WTF CSRF tokens on all state-changing forms.
+
+Tech stack (high level)
+Backend: Flask 3.x, SQLAlchemy 2.x
+Security: Flask-Bcrypt, cryptography (AESGCM), Flask-WTF (CSRF)
+Frontend: Jinja2 templates + Tailwind CSS
+DB: SQLite (dev) / PostgreSQL (prod)
+Testing: pytest
+
+[Screenshot placeholder] Login page (EN) and (TR) language toggle.
+
+PAGEBREAK
+
+2. System Design
+
+Architecture
+The app uses Flask’s application factory pattern. Configuration is environment-driven (config.py), allowing dev/prod/test settings without code changes. Extensions (db/login/csrf) are singletons initialized once and registered inside the factory.
+
+Key modules
+- app/__init__.py: create_app() factory, blueprint registration, config.
+- app/extensions.py: db, login_manager, csrf.
+- app/models.py: ORM models (User, Category, SubCategory, Event, Reservation).
+- app/security/hashing.py: password hashing/verification (bcrypt).
+- app/security/encryption.py: AES-256-GCM encryption service.
+- app/security/rbac.py: role_required/admin_required decorators.
+- app/blueprints/auth.py: login/register/logout.
+- app/blueprints/main.py: public pages, event browsing, booking.
+- app/blueprints/admin.py: admin panel (RBAC protected).
+
+Login system
+Users authenticate via email/password. Passwords are hashed on registration; verification uses bcrypt check on login. Sessions are managed by Flask-Login.
+
+Dashboard and admin access
+UI adapts to role: admin sees management pages; user sees browsing/booking/profile. Admin routes are protected server-side by decorators.
+
+[Screenshot placeholder] Admin dashboard and navigation (admin role).
+
+PAGEBREAK
+
+3. Authentication Implementation (Bcrypt)
+
+How login works
+- User submits login form (POST, CSRF protected).
+- Server queries user by email.
+- Server verifies bcrypt hash against candidate password.
+- On success: Flask-Login creates session; role is available via current_user.
+
+Hashing algorithm used
+Bcrypt with cost factor 12 (adaptive key stretching). Salt is generated per hash; identical passwords produce different hashes.
+
+Why hashing instead of plaintext
+Storing plaintext enables immediate account takeover if DB is leaked. Hashing ensures:
+- Irreversibility (preimage resistance).
+- Salting prevents rainbow tables.
+- Slowness increases brute-force cost.
+
+Evidence to include
+- Show two bcrypt hashes of same password differing (salt randomization).
+- Show successful verify for correct password and failure for wrong password.
+
+[Screenshot placeholder] Security Showcase — bcrypt: hash A, hash B, verify results.
+
+PAGEBREAK
+
+4. Access Control (RBAC)
+
+Roles used
+- admin: manage events, users, reservations; view decrypted PII; security showcase.
+- user: browse events, book/cancel own reservations; view own profile.
+
+How access is restricted
+RBAC is enforced at view-function level with decorators:
+- If not authenticated: abort(401).
+- If wrong role: abort(403).
+This works even if a user types /admin URLs directly.
+
+Unauthorized access prevention
+- Backend checks run on every request (defense-in-depth).
+- UI hiding is not relied upon for security.
+- Custom 401/403 pages provide clear feedback without leaking sensitive info.
+
+Evidence to include
+- Anonymous user → /admin/events returns 401.
+- Logged-in user role → /admin/events returns 403.
+- Admin role → /admin/events returns 200 and renders page.
+
+[Screenshot placeholder] 401 page and 403 page when hitting /admin/events.
+
+PAGEBREAK
+
+5. Encryption Implementation (AES-256-GCM)
+
+What is encrypted
+Sensitive PII such as phone number and national identity number is encrypted before persistence and stored only in users.encrypted_personal_data as a Base64 token.
+
+Algorithm used
+AES-256-GCM (AEAD). Provides confidentiality + integrity; tampering is detected via authentication tag.
+
+Encryption process
+- Derive 256-bit key from AES_SECRET_KEY (SHA-256).
+- Generate random 96-bit nonce per encryption.
+- Encrypt plaintext with AESGCM.encrypt(nonce, plaintext, aad=None).
+- Store Base64(nonce || ciphertext+tag).
+
+Decryption process
+- Base64 decode token.
+- Split nonce (12 bytes) and ciphertext+tag.
+- AESGCM.decrypt verifies tag; returns plaintext or raises InvalidTag.
+
+Key management
+AES_SECRET_KEY is provided via environment variable and must not be hard-coded; production should use a secrets manager.
+
+[Screenshot placeholder] Admin Users page showing ciphertext (DB) vs decrypted PII (runtime).
+
+PAGEBREAK
+
+6. Security Integration & Admin Panel
+
+Admin panel overview
+Admin-only area provides:
+- Event management (create/edit/delete).
+- Reservation management (global visibility).
+- User management with encryption evidence.
+- Security Showcase page demonstrating bcrypt + AES + RBAC live.
+
+CSRF protection
+All state-changing forms include CSRF token and are validated server-side, mitigating cross-site request forgery on login, event mutations, and bookings.
+
+Security Showcase (report evidence hub)
+The /admin/security page is designed as the single place to gather screenshots:
+- bcrypt section: two hashes + verification.
+- AES section: plaintext → ciphertext → decrypted output.
+- RBAC section: current role badge and explanation of expected 403 for user role.
+
+[Screenshot placeholder] /admin/security page (all three sections visible).
+
+PAGEBREAK
+
+7. Testing & Verification
+
+Unit tests (pytest)
+Tests validate security properties:
+- Hashing: format, cost factor, salting behavior, verify correctness, edge cases.
+- Encryption: round-trip, nonce randomness, tamper detection, key isolation.
+- RBAC: 401/403/200 behaviors for anonymous/user/admin flows.
+
+Result summary
+- All security tests pass in CI/local runs (pytest).
+- Import sanity check confirms app loads.
+
+Recommended manual verification checklist
+- Register user, verify cannot access admin endpoints.
+- Admin login, verify can list users and see decrypted PII.
+- Toggle language EN/TR and confirm texts switch.
+- Attempt POST without CSRF token (expect 400).
+
+[Screenshot placeholder] pytest output showing all tests PASSED.
+

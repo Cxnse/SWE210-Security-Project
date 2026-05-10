@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-lg mx-auto">
+  <div class="glass-strong rounded-3xl p-8 sm:p-10 relative overflow-hidden aura">
+    <h1 class="font-display text-3xl text-white">{{ t('auth.register.title') }}</h1>
+    <p class="mt-1 text-sm text-slate-400">{{ t('auth.register.subtitle') }}</p>
+
+    <form method="post" class="mt-8 space-y-5" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div>
+        <label class="label" for="{{ form.full_name.id }}">{{ t('auth.full_name') }}</label>
+        {{ form.full_name(class_="field", placeholder="Jane Doe") }}
+        {% for err in form.full_name.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+      </div>
+
+      <div>
+        <label class="label" for="{{ form.email.id }}">{{ t('auth.email') }}</label>
+        {{ form.email(class_="field", placeholder="you@example.com") }}
+        {% for err in form.email.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label" for="{{ form.password.id }}">{{ t('auth.password') }}</label>
+          {{ form.password(class_="field", placeholder="••••••••") }}
+          {% for err in form.password.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+        </div>
+        <div>
+          <label class="label" for="{{ form.password_confirm.id }}">{{ t('auth.password_confirm') }}</label>
+          {{ form.password_confirm(class_="field", placeholder="••••••••") }}
+          {% for err in form.password_confirm.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+        </div>
+      </div>
+
+      <div>
+        <label class="label" for="{{ form.personal_data.id }}">{{ t('auth.personal_data') }}</label>
+        {{ form.personal_data(class_="field", placeholder="+90 555 000 0000") }}
+        <p class="text-xs text-gold-400/80 mt-1.5">{{ t('auth.personal_data.help') }}</p>
+        {% for err in form.personal_data.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+      </div>
+
+      <button type="submit" class="btn-primary w-full">{{ t('auth.register.cta') }}</button>
+    </form>
+
+    <p class="mt-6 text-sm text-slate-400 text-center">
+      {{ t('auth.register.has_account') }}
+      <a href="{{ url_for('auth.login') }}" class="text-jade-300 hover:text-jade-200">{{ t('auth.register.login_link') }}</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

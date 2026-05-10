@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="flex items-end justify-between gap-4 flex-wrap">
+  <div>
+    <h1 class="font-display text-4xl text-white">{{ t('events.title') }}</h1>
+    <p class="mt-1 text-slate-400">{{ t('events.subtitle') }}</p>
+  </div>
+</div>
+
+{% if events %}
+  <div class="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+    {% for ev in events %}
+      <article class="glass rounded-2xl p-6 flex flex-col">
+        <div class="flex items-center justify-between">
+          <span class="badge bg-gold-400/10 text-gold-300 border border-gold-400/30">
+            {{ ev.sub_category.category.name }} / {{ ev.sub_category.name }}
+          </span>
+          {% if ev.is_full %}
+            <span class="badge bg-rose-500/15 text-rose-300 border border-rose-500/30">{{ t('events.full') }}</span>
+          {% else %}
+            <span class="badge bg-jade-500/15 text-jade-300 border border-jade-500/30">
+              {{ ev.remaining_seats }} {{ t('events.remaining') }}
+            </span>
+          {% endif %}
+        </div>
+
+        <h3 class="mt-4 font-display text-2xl text-white">{{ ev.title }}</h3>
+        {% if ev.description %}
+          <p class="mt-2 text-sm text-slate-400 line-clamp-3">{{ ev.description }}</p>
+        {% endif %}
+
+        <dl class="mt-5 grid grid-cols-2 gap-3 text-sm">
+          <div>
+            <dt class="text-slate-500 text-xs uppercase tracking-wider">{{ t('events.when') }}</dt>
+            <dd class="text-slate-200 mt-1">{{ ev.date_time.strftime('%Y-%m-%d %H:%M') }}</dd>
+          </div>
+          <div>
+            <dt class="text-slate-500 text-xs uppercase tracking-wider">{{ t('events.capacity') }}</dt>
+            <dd class="text-slate-200 mt-1">{{ ev.current_bookings }} / {{ ev.capacity }}</dd>
+          </div>
+        </dl>
+
+        <div class="mt-6 pt-5 border-t border-white/5">
+          {% if current_user.is_authenticated and not current_user.is_admin %}
+            <form method="post" action="{{ url_for('main.book_event', event_id=ev.id) }}">
+              {{ form.hidden_tag() }}
+              <button type="submit" class="btn-primary w-full" {% if ev.is_full %}disabled style="opacity:.5;cursor:not-allowed"{% endif %}>
+                {{ t('action.book') }}
+              </button>
+            </form>
+          {% elif not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.login') }}" class="btn-gold w-full">{{ t('nav.login') }}</a>
+          {% else %}
+            <span class="text-xs text-slate-500">Admin view</span>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="mt-10 text-slate-400 text-center">{{ t('events.empty') }}</p>
+{% endif %}
+
+{% endblock %}

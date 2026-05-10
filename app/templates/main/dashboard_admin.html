@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+
+<header>
+  <span class="badge bg-gold-400/10 text-gold-300 border border-gold-400/30">RBAC: ADMIN</span>
+  <h1 class="mt-3 font-display text-4xl text-white">{{ t('dashboard.admin.title') }}</h1>
+  <p class="mt-1 text-slate-400">{{ t('dashboard.admin.subtitle') }}</p>
+</header>
+
+<div class="mt-8 grid gap-5 md:grid-cols-3">
+  {% set cards = [
+    ('dashboard.stats.users',        stats.users,        'jade'),
+    ('dashboard.stats.events',       stats.events,       'gold'),
+    ('dashboard.stats.reservations', stats.reservations, 'jade'),
+  ] %}
+  {% for label, value, accent in cards %}
+    <div class="glass rounded-2xl p-6">
+      <p class="text-xs uppercase tracking-[0.18em] text-slate-400">{{ t(label) }}</p>
+      <p class="mt-3 font-display text-5xl
+                {% if accent == 'jade' %}text-jade-300{% else %}text-gold-300{% endif %}">
+        {{ value }}
+      </p>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="mt-10 grid sm:grid-cols-2 gap-4">
+  <a href="{{ url_for('admin.list_events') }}" class="glass rounded-2xl p-6 hover:border-jade-500/40 transition">
+    <h3 class="font-display text-2xl text-white">{{ t('admin.events.title') }}</h3>
+    <p class="text-sm text-slate-400 mt-2">Create, edit and remove sessions across all categories.</p>
+  </a>
+  <a href="{{ url_for('admin.list_reservations') }}" class="glass rounded-2xl p-6 hover:border-jade-500/40 transition">
+    <h3 class="font-display text-2xl text-white">{{ t('admin.reservations.title') }}</h3>
+    <p class="text-sm text-slate-400 mt-2">Audit every booking made by every citizen.</p>
+  </a>
+</div>
+
+{% endblock %}
